@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Subtitle Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .status.warning {
+            background: #fff3e0;
+            color: #f57c00;
+            border-left: 4px solid #f57c00;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .download-link:hover {
+            background: #45a049;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .method-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .method-badge.youtube {
+            background: #ff0000;
+            color: white;
+        }
+
+        .method-badge.transcription {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .progress-message {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 YouTube Subtitle Downloader</h1>
+        <p class="subtitle">Download subtitles directly from YouTube, or transcribe if unavailable</p>
+
+        <form id="subtitleForm">
+            <div class="form-group">
+                <label for="url">YouTube URL</label>
+                <input 
+                    type="text" 
+                    id="url" 
+                    name="url" 
+                    placeholder="https://www.youtube.com/watch?v=..." 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="model">Transcription Model (if subtitles unavailable)</label>
+                <select id="model" name="model">
+                    <option value="base" selected>Base (Recommended - Fast & Accurate)</option>
+                    <option value="tiny">Tiny (Fastest, Lower Accuracy)</option>
+                    <option value="small">Small (Better Accuracy)</option>
+                    <option value="medium">Medium (High Accuracy, Slower)</option>
+                    <option value="large">Large (Best Accuracy, Very Slow)</option>
+                </select>
+                <p class="help-text">
+                    Only used if YouTube doesn't have subtitles. Larger models are more accurate but much slower.
+                </p>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                Download Subtitles
+            </button>
+        </form>
+
+        <div id="status" class="status"></div>
+        
+        <div id="progressContainer" class="progress-container">
+            <div class="progress-bar-container">
+                <div id="progressBar" class="progress-bar">0%</div>
+            </div>
+            <div id="progressMessage" class="progress-message">Initializing...</div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('subtitleForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusDiv = document.getElementById('status');
+
+        function showStatus(message, type) {
+            statusDiv.textContent = '';
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+            
+            if (type === 'info' && message.includes('Loading')) {
+                statusDiv.innerHTML = '<span class="loading"></span>' + message;
+            } else {
+                statusDiv.textContent = message;
+            }
+        }
+
+        function hideStatus() {
+            statusDiv.style.display = 'none';
+        }
+
+        function updateProgress(progress) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressMessage = document.getElementById('progressMessage');
+            
+            if (progress.stage === 'complete') {
+                progressBar.style.width = '100%';
+                progressBar.textContent = '100%';
+                progressMessage.textContent = 'Complete!';
+                
+                // Show success message
+                const methodBadge = progress.method === 'youtube' 
+                    ? '<span class="method-badge youtube">YouTube Subtitles</span>'
+                    : '<span class="method-badge transcription">AI Transcription</span>';
+                
+                showStatus(
+                    `Success! Subtitles generated using ${progress.method === 'youtube' ? 'YouTube' : 'AI transcription'}.`,
+                    'success'
+                );
+
+                // Create download links container
+                const linksContainer = document.createElement('div');
+                linksContainer.style.marginTop = '15px';
+                linksContainer.style.display = 'flex';
+                linksContainer.style.gap = '10px';
+                linksContainer.style.flexWrap = 'wrap';
+                
+                // SRT download link
+                if (progress.srt_download_url) {
+                    const srtLink = document.createElement('a');
+                    srtLink.href = progress.srt_download_url;
+                    srtLink.className = 'download-link';
+                    srtLink.textContent = '⬇️ Download SRT';
+                    srtLink.download = progress.srt_filename;
+                    linksContainer.appendChild(srtLink);
+                }
+                
+                // TXT download link
+                if (progress.txt_download_url) {
+                    const txtLink = document.createElement('a');
+                    txtLink.href = progress.txt_download_url;
+                    txtLink.className = 'download-link';
+                    txtLink.textContent = '⬇️ Download TXT';
+                    txtLink.download = progress.txt_filename;
+                    linksContainer.appendChild(txtLink);
+                }
+                
+                statusDiv.appendChild(document.createElement('br'));
+                statusDiv.appendChild(linksContainer);
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Download Subtitles';
+                progressContainer.style.display = 'none';
+            } else if (progress.stage === 'error') {
+                showStatus(progress.message || 'An error occurred', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Download Subtitles';
+                progressContainer.style.display = 'none';
+            } else {
+                // Show progress
+                progressContainer.style.display = 'block';
+                progressBar.style.width = progress.progress + '%';
+                progressBar.textContent = progress.progress + '%';
+                progressMessage.textContent = progress.message || 'Processing...';
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('url').value.trim();
+            const model = document.getElementById('model').value;
+            
+            if (!url) {
+                showStatus('Please enter a YouTube URL', 'error');
+                return;
+            }
+
+            // Validate YouTube URL
+            if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+                showStatus('Please enter a valid YouTube URL', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>Processing...';
+            hideStatus();
+
+            try {
+                const response = await fetch('/download_subtitles', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, model }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showStatus(data.error || 'An error occurred', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Download Subtitles';
+                    return;
+                }
+
+                // Connect to progress stream
+                const jobId = data.job_id;
+                const eventSource = new EventSource(`/progress/${jobId}`);
+                
+                eventSource.onmessage = (event) => {
+                    const progress = JSON.parse(event.data);
+                    updateProgress(progress);
+                    
+                    if (progress.stage === 'complete' || progress.stage === 'error') {
+                        eventSource.close();
+                    }
+                };
+                
+                eventSource.onerror = (error) => {
+                    console.error('EventSource error:', error);
+                    eventSource.close();
+                    showStatus('Connection error. Please try again.', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Download Subtitles';
+                };
+
+            } catch (error) {
+                showStatus('Network error: ' + error.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Download Subtitles';
+            }
+        });
+    </script>
+</body>
+</html>
+
