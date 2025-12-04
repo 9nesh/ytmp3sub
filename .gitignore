@@ -33,7 +33,9 @@ temp_audio/
 *.mp3
 *.wav
 *.srt
+# Ignore .txt files except requirements.txt
 *.txt
+!requirements.txt
 
 # IDE
 .vscode/
