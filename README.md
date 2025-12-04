@@ -2,6 +2,21 @@
 
 A Python toolkit to download YouTube subtitles or transcribe audio files. Includes a web interface for easy subtitle extraction.
 
+## Why I Built This
+
+I found myself constantly needing transcripts from YouTube videos—whether it was for research, studying, or creating content. While YouTube has built-in subtitles for many videos, I kept running into issues:
+
+- Some videos had no subtitles at all
+- Auto-generated subtitles weren't always available
+- I wanted plain text versions for easier reading and searching
+- Downloading subtitles required multiple tools and manual work
+
+After one too many times of manually copying text from YouTube's subtitle viewer or struggling to find a simple solution, I decided to build my own tool. This project combines the best of both worlds: it first tries to grab existing YouTube subtitles (which is fast and accurate), and if those aren't available, it automatically falls back to AI transcription using Whisper.
+
+The web interface makes it dead simple—just paste a URL and get your subtitles in both SRT (for video players) and TXT (for reading) formats. No more jumping between different tools or dealing with complex command-line arguments.
+
+Whether you're a student, researcher, content creator, or just someone who wants to read instead of watch, this tool makes getting transcripts effortless.
+
 ## Requirements
 
 - Python 3.8 or higher
